@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riserbot/launcher.schema.json",
+  "title": "RiserBot quick-launch messages",
+  "description": "F8. The desktop agent owns the app list (and the real paths). It publishes display data only; the Pi sends back just an id.",
+  "$defs": {
+    "app": {
+      "type": "object",
+      "required": ["id", "name", "icon"],
+      "additionalProperties": false,
+      "properties": {
+        "id":   { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "icon": { "type": "string", "description": "Icon key = file name (no .svg) in device/ui/icons/, e.g. calc, gamepad, chat, globe" }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "title": "launcher.catalog  (agent -> riserbotd -> ui; sent on connect and whenever the list changes)",
+      "type": "object",
+      "required": ["type", "apps"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "launcher.catalog" },
+        "apps": { "type": "array", "maxItems": 24, "items": { "$ref": "#/$defs/app" } }
+      }
+    },
+    {
+      "title": "app.launch  (ui -> riserbotd -> agent)",
+      "type": "object",
+      "required": ["type", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "app.launch" },
+        "id":   { "type": "string" }
+      }
+    },
+    {
+      "title": "app.launch.result  (agent -> riserbotd -> ui)",
+      "type": "object",
+      "required": ["type", "id", "ok"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "app.launch.result" },
+        "id":   { "type": "string" },
+        "ok":   { "type": "boolean" },
+        "error": { "enum": ["unknown_id", "not_found", "spawn_failed"] }
+      }
+    }
+  ]
+}
