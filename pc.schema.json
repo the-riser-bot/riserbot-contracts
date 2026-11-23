@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riserbot/pc.schema.json",
+  "title": "RiserBot PC control and status messages, F2 / F5 (DRAFT, UI side)",
+  "description": "UI-facing view of the PC. riserbotd builds these from the desktop agent's reports (agent channel schema is still to be written, see plan.md §7) and from its own WoL / ping logic. Command execution (volume, power, macros) happens in the desktop agent; riserbotd forwards. WoL (`pc.wake`) is executed by riserbotd itself.",
+  "oneOf": [
+    {
+      "title": "pc.connection  (riserbotd -> ui)",
+      "type": "object",
+      "required": ["type", "online", "waking"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pc.connection" },
+        "online": { "type": "boolean", "description": "desktop agent connected / heartbeat alive" },
+        "waking": { "type": "boolean", "description": "WoL sent, waiting for the agent (plan.md F2 flow)" }
+      }
+    },
+    {
+      "title": "pc.stats  (riserbotd -> ui; about once per second while online, all zeros / nulls when offline)",
+      "description": "Temperatures may be null (plan.md §4: Windows temperature source is still undecided). Units: percent, GB (1 TB = 1024 GB is a UI formatting rule), degC, network in MB/s (TODO confirm against the UI's display unit before implementing).",
+      "type": "object",
+      "required": ["type", "cpu", "gpu", "ramUsedGB", "ramTotalGB", "diskUsedGB", "diskTotalGB", "down", "up"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pc.stats" },
+        "cpu": { "type": "number", "minimum": 0, "maximum": 100 },
+        "gpu": { "type": "number", "minimum": 0, "maximum": 100 },
+        "ramUsedGB": { "type": "number", "minimum": 0 },
+        "ramTotalGB": { "type": "number", "minimum": 0 },
+        "diskUsedGB": { "type": "number", "minimum": 0, "description": "all disks summed" },
+        "diskTotalGB": { "type": "number", "minimum": 0 },
+        "cpuTemp": { "type": ["integer", "null"] },
+        "gpuTemp": { "type": ["integer", "null"] },
+        "down": { "type": "number", "minimum": 0 },
+        "up": { "type": "number", "minimum": 0 }
+      }
+    },
+    {
+      "title": "pc.history  (riserbotd -> ui; only in the connect snapshot — afterwards the UI appends pc.stats itself, keeping the last 60 samples)",
+      "type": "object",
+      "required": ["type", "cpu", "gpu"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pc.history" },
+        "cpu": { "type": "array", "maxItems": 60, "items": { "type": "number", "minimum": 0, "maximum": 100 } },
+        "gpu": { "type": "array", "maxItems": 60, "items": { "type": "number", "minimum": 0, "maximum": 100 } }
+      }
+    },
+    {
+      "title": "pc.levels  (riserbotd -> ui; volume / brightness / mute as reported by the agent)",
+      "type": "object",
+      "required": ["type", "volume", "brightness", "muted"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pc.levels" },
+        "volume": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "brightness": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "muted": { "type": "boolean" }
+      }
+    },
+    {
+      "title": "pc.macros  (riserbotd -> ui; macro definitions live in the Pi config, plan.md F2)",
+      "type": "object",
+      "required": ["type", "macros"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pc.macros" },
+        "macros": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 24 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "pc.wake / pc.shutdown / pc.sleep / pc.reboot / pc.logout / pc.lock  (ui -> riserbotd; the UI asks for confirmation before shutdown-type actions)",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["pc.wake", "pc.shutdown", "pc.sleep", "pc.reboot", "pc.logout", "pc.lock"] }
+      }
+    },
+    {
+      "title": "pc.volume / pc.brightness  (ui -> riserbotd)",
+      "type": "object",
+      "required": ["type", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["pc.volume", "pc.brightness"] },
+        "value": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    {
+      "title": "pc.macro  (ui -> riserbotd; only an id from pc.macros)",
+      "type": "object",
+      "required": ["type", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pc.macro" },
+        "id": { "type": "string" }
+      }
+    }
+  ]
+}

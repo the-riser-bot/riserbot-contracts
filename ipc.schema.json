@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riserbot/ipc.schema.json",
+  "title": "RiserBot UI <-> riserbotd IPC: framing, handshake, config, network, pairing (DRAFT)",
+  "description": "Transport: Unix domain socket /run/riserbot/ui.sock (SOCK_STREAM), UTF-8, one JSON object per line (NDJSON, '\\n' terminated), max 64 KiB per line (longer -> riserbotd sends error{too_large} and closes). One UI connection at a time; a new connection replaces the old one. Every message has `type`. State is sent as codes/numbers, never display text. Flow: ui hello -> riserbotd hello.ack -> full snapshot in this order: config.snapshot, network.status, pc.connection, pc.levels, pc.macros, pc.stats, pc.history, pomodoro.state, weather.current, weather.forecast, weather.updated, calendar.events, launcher.catalog, module.attached (per present slot) -> sync.done. After sync.done only changes are pushed. Message groups live in: this file, pomodoro / pc / weather / calendar / module / launcher .schema.json. Each of those files is a `oneOf` of its own messages; a receiver dispatches on `type` and validates against the file that owns the prefix (config.*, network.*, pair.*, hello*, sync.done, error -> this file).",
+  "oneOf": [
+    {
+      "title": "hello  (ui -> riserbotd; first message after connect)",
+      "type": "object",
+      "required": ["type", "proto", "client"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "hello" },
+        "proto": { "type": "integer", "const": 1 },
+        "client": { "const": "riserbot-ui" },
+        "version": { "type": "string", "description": "UI build version, for logs" }
+      }
+    },
+    {
+      "title": "hello.ack  (riserbotd -> ui)",
+      "type": "object",
+      "required": ["type", "proto"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "hello.ack" },
+        "proto": { "type": "integer", "const": 1 },
+        "version": { "type": "string", "description": "riserbotd version" }
+      }
+    },
+    {
+      "title": "sync.done  (riserbotd -> ui; end of the snapshot)",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": { "type": { "const": "sync.done" } }
+    },
+    {
+      "title": "error  (riserbotd -> ui)",
+      "type": "object",
+      "required": ["type", "code"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "error" },
+        "code": { "enum": ["bad_json", "bad_type", "bad_args", "too_large", "proto_mismatch", "not_ready"] }
+      }
+    },
+    {
+      "title": "config.snapshot  (riserbotd -> ui; whole config on connect, and again after config.reset)",
+      "description": "Keys are the UI's dotted setting keys (e.g. pomodoro.focus) plus `locale`. Secrets are never included: write-only keys (e.g. weather.apiKey) are accepted by config.set, and the snapshot only carries a boolean such as weather.apiKeySet.",
+      "type": "object",
+      "required": ["type", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "config.snapshot" },
+        "values": { "$ref": "#/$defs/configValues" }
+      }
+    },
+    {
+      "title": "config.changed  (riserbotd -> ui; after any accepted change, including ones made by the desktop agent via /api/config)",
+      "type": "object",
+      "required": ["type", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "config.changed" },
+        "values": { "$ref": "#/$defs/configValues" }
+      }
+    },
+    {
+      "title": "config.set  (ui -> riserbotd)",
+      "description": "UI ViewModels emit commandRequested('config.set', {key: value}); RiserbotClient wraps that map as `values`. riserbotd validates, writes /etc/riserbot/config.json and answers with config.changed (or error{bad_args}).",
+      "type": "object",
+      "required": ["type", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "config.set" },
+        "values": { "$ref": "#/$defs/configValues" }
+      }
+    },
+    {
+      "title": "config.reset  (ui -> riserbotd; restore defaults, then config.snapshot)",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": { "type": { "const": "config.reset" } }
+    },
+    {
+      "title": "network.status  (riserbotd -> ui)",
+      "type": "object",
+      "required": ["type", "connected", "wired", "signal"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "network.status" },
+        "connected": { "type": "boolean" },
+        "wired": { "type": "boolean", "description": "true when LAN is in use (then signal is 100)" },
+        "ssid": { "type": ["string", "null"] },
+        "signal": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    {
+      "title": "pair.code  (riserbotd -> ui; show the pairing code on the Pi screen, see plan.md §4)",
+      "type": "object",
+      "required": ["type", "code", "expiresMs"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pair.code" },
+        "code": { "type": "string", "pattern": "^[0-9]{6}$" },
+        "expiresMs": { "type": "integer", "description": "Unix time in ms" }
+      }
+    },
+    {
+      "title": "pair.end  (riserbotd -> ui; hide the pairing code)",
+      "type": "object",
+      "required": ["type", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pair.end" },
+        "reason": { "enum": ["paired", "expired", "cancelled"] }
+      }
+    }
+  ],
+  "$defs": {
+    "configValues": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-zA-Z][a-zA-Z0-9]*(\\.[a-zA-Z][a-zA-Z0-9]*)?$" },
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+    }
+  }
+}

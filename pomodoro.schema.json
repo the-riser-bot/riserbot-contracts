@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riserbot/pomodoro.schema.json",
+  "title": "RiserBot Pomodoro messages, F4 (DRAFT)",
+  "description": "State machine and timer live in riserbotd (plan.md F4). The UI sends commands and renders pomodoro.state. Durations/rounds come from config keys pomodoro.focus / short / long / rounds / autoNext.",
+  "oneOf": [
+    {
+      "title": "pomodoro.state  (riserbotd -> ui; on every second while running and on every state change)",
+      "type": "object",
+      "required": ["type", "state", "remaining", "total", "round", "today"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pomodoro.state" },
+        "state": { "enum": ["idle", "focus", "paused", "short_break", "long_break"] },
+        "remaining": { "type": "integer", "minimum": 0, "description": "seconds left in the current phase" },
+        "total": { "type": "integer", "minimum": 0, "description": "seconds of the current phase (0 when idle)" },
+        "round": { "type": "integer", "minimum": 1 },
+        "today": { "type": "integer", "minimum": 0, "description": "completed focus sessions today" }
+      }
+    },
+    {
+      "title": "pomodoro.start / pause / resume / stop  (ui -> riserbotd; invalid for the current state = ignored)",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["pomodoro.start", "pomodoro.pause", "pomodoro.resume", "pomodoro.stop"] }
+      }
+    }
+  ]
+}

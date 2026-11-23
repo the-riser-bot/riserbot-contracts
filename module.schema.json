@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riserbot/module.schema.json",
+  "title": "RiserBot expansion module messages, F6 (DRAFT)",
+  "description": "Two fixed slots: 0 = left, 1 = right (plan.md F6). module_mgr maps /dev/riserbot/module-N to a slot. The UI-side command used to be sent with `row`; it is `slot` now (the mock still uses `row` until RiserbotClient is written).",
+  "oneOf": [
+    {
+      "title": "module.attached  (riserbotd -> ui; also sent per present slot in the connect snapshot)",
+      "type": "object",
+      "required": ["type", "slot", "moduleType", "fwVer"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "module.attached" },
+        "slot": { "$ref": "#/$defs/slot" },
+        "moduleType": { "type": "string", "maxLength": 24, "description": "from the module's HELLO reply, e.g. 'Sensor hub'" },
+        "fwVer": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" }
+      }
+    },
+    {
+      "title": "module.detached  (riserbotd -> ui)",
+      "type": "object",
+      "required": ["type", "slot"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "module.detached" },
+        "slot": { "$ref": "#/$defs/slot" }
+      }
+    },
+    {
+      "title": "module.update  (ui -> riserbotd; start DFU firmware update; ignored while another update runs)",
+      "type": "object",
+      "required": ["type", "slot"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "module.update" },
+        "slot": { "$ref": "#/$defs/slot" }
+      }
+    },
+    {
+      "title": "module.update.progress  (riserbotd -> ui)",
+      "type": "object",
+      "required": ["type", "slot", "progress"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "module.update.progress" },
+        "slot": { "$ref": "#/$defs/slot" },
+        "progress": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    {
+      "title": "module.update.result  (riserbotd -> ui)",
+      "type": "object",
+      "required": ["type", "slot", "ok"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "module.update.result" },
+        "slot": { "$ref": "#/$defs/slot" },
+        "ok": { "type": "boolean" },
+        "fwVer": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "new version when ok" },
+        "error": { "enum": ["no_firmware", "dfu_failed", "detached"], "description": "when !ok" }
+      }
+    }
+  ],
+  "$defs": {
+    "slot": { "type": "integer", "minimum": 0, "maximum": 1 }
+  }
+}

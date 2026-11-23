@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riserbot/weather.schema.json",
+  "title": "RiserBot weather messages, F1 (DRAFT)",
+  "description": "riserbotd polls OpenWeather and caches. `condition` is a code (the UI picks icon and colour); `description` is the one text that comes from OpenWeather in the current locale (plan.md F7). Temperatures are degC; the UI converts for weather.units = imperial.",
+  "oneOf": [
+    {
+      "title": "weather.current  (riserbotd -> ui)",
+      "type": "object",
+      "required": ["type", "temp", "feels", "humidity", "condition", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "weather.current" },
+        "temp": { "type": "number" },
+        "feels": { "type": "number" },
+        "humidity": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "condition": { "$ref": "#/$defs/condition" },
+        "description": { "type": "string", "maxLength": 48 }
+      }
+    },
+    {
+      "title": "weather.forecast  (riserbotd -> ui; daily, in date order)",
+      "type": "object",
+      "required": ["type", "days"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "weather.forecast" },
+        "days": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["dayMs", "code", "hi", "lo"],
+            "additionalProperties": false,
+            "properties": {
+              "dayMs": { "type": "integer", "description": "Unix time in ms, local noon of that day" },
+              "code": { "$ref": "#/$defs/condition" },
+              "hi": { "type": "number" },
+              "lo": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "weather.updated  (riserbotd -> ui; stale = last refresh failed / offline, data shown is cached)",
+      "type": "object",
+      "required": ["type", "updatedMs", "stale"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "weather.updated" },
+        "updatedMs": { "type": "integer" },
+        "stale": { "type": "boolean" }
+      }
+    },
+    {
+      "title": "weather.refresh  (ui -> riserbotd)",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": { "type": { "const": "weather.refresh" } }
+    }
+  ],
+  "$defs": {
+    "condition": {
+      "enum": ["clear", "partly", "cloudy", "rain", "storm"],
+      "description": "Only the codes the UI has icons for today; M4 adds the mapping from OpenWeather ids and any new codes (snow, fog...) together with UI icons."
+    }
+  }
+}
