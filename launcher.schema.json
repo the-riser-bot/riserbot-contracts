@@ -11,7 +11,7 @@
       "properties": {
         "id":   { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" },
         "name": { "type": "string", "minLength": 1, "maxLength": 24 },
-        "icon": { "type": "string", "description": "Icon key = file name (no .svg) in device/ui/icons/, e.g. calc, gamepad, chat, globe" }
+        "icon": { "type": "string", "description": "Icon key = file name (no .svg) in device/frontend/icons/, e.g. calc, gamepad, chat, globe" }
       }
     }
   },
