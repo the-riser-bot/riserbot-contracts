@@ -97,6 +97,78 @@
       }
     },
     {
+      "title": "network.scan  (ui -> riserbotd; rescan Wi-Fi, answered by network.result and, on success, network.list)",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "network.scan" }
+      }
+    },
+    {
+      "title": "network.connect  (ui -> riserbotd; connect to a Wi-Fi network)",
+      "description": "password: 8-63 printable ASCII (0x20-0x7E) or 64 hex digits. Omitted for open networks and to reuse a saved one; a secured, unsaved network without it answers auth_failed. Never logged, never stored in config.json. Invalid ssid/password -> error{bad_args}.",
+      "type": "object",
+      "required": ["type", "ssid"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "network.connect" },
+        "ssid": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "password": { "type": "string", "minLength": 8, "maxLength": 64 }
+      }
+    },
+    {
+      "title": "network.forget  (ui -> riserbotd; delete every saved profile of this SSID)",
+      "type": "object",
+      "required": ["type", "ssid"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "network.forget" },
+        "ssid": { "type": "string", "minLength": 1, "maxLength": 32 }
+      }
+    },
+    {
+      "title": "network.list  (riserbotd -> ui; after network.scan and after connect / forget finishes; not part of the snapshot)",
+      "description": "Sorted: active first, then by signal. Same SSIDs are merged; empty or non-UTF-8 SSIDs are omitted. riserbotd always sends scanning=false.",
+      "type": "object",
+      "required": ["type", "scanning", "networks"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "network.list" },
+        "scanning": { "type": "boolean" },
+        "networks": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "required": ["ssid", "signal", "security", "saved", "active"],
+            "additionalProperties": false,
+            "properties": {
+              "ssid": { "type": "string", "minLength": 1, "maxLength": 32 },
+              "signal": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "security": { "enum": ["open", "psk", "unsupported"] },
+              "saved": { "type": "boolean" },
+              "active": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "network.result  (riserbotd -> ui; end of a scan / connect / forget)",
+      "description": "ssid is omitted for op=scan. Only one user operation runs at a time; a second one answers busy.",
+      "type": "object",
+      "required": ["type", "op", "ok", "code"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "network.result" },
+        "op": { "enum": ["scan", "connect", "forget"] },
+        "ssid": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "ok": { "type": "boolean" },
+        "code": { "enum": ["ok", "auth_failed", "not_found", "dhcp_failed", "timeout", "busy", "unavailable", "failed"] }
+      }
+    },
+    {
       "title": "pair.code  (riserbotd -> ui; show the pairing code on the Pi screen, see plan.md §4)",
       "type": "object",
       "required": ["type", "code", "expiresMs"],
