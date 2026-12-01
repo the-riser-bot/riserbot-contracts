@@ -47,15 +47,17 @@
       }
     },
     {
-      "title": "pc.levels  (riserbotd -> ui; volume / brightness / mute as reported by the agent)",
+      "title": "pc.levels  (riserbotd -> ui; speaker / microphone / brightness levels and mute flags as reported by the agent)",
       "type": "object",
-      "required": ["type", "volume", "brightness", "muted"],
+      "required": ["type", "volume", "brightness", "muted", "mic", "micMuted"],
       "additionalProperties": false,
       "properties": {
         "type": { "const": "pc.levels" },
         "volume": { "type": "integer", "minimum": 0, "maximum": 100 },
         "brightness": { "type": "integer", "minimum": 0, "maximum": 100 },
-        "muted": { "type": "boolean" }
+        "muted": { "type": "boolean" },
+        "mic": { "type": "integer", "minimum": 0, "maximum": 100, "description": "microphone level of the default input device" },
+        "micMuted": { "type": "boolean" }
       }
     },
     {
@@ -90,13 +92,23 @@
       }
     },
     {
-      "title": "pc.volume / pc.brightness  (ui -> riserbotd)",
+      "title": "pc.volume / pc.brightness / pc.mic  (ui -> riserbotd; a volume or mic value above 0 also unmutes that device)",
       "type": "object",
       "required": ["type", "value"],
       "additionalProperties": false,
       "properties": {
-        "type": { "enum": ["pc.volume", "pc.brightness"] },
+        "type": { "enum": ["pc.volume", "pc.brightness", "pc.mic"] },
         "value": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    {
+      "title": "pc.micMute  (ui -> riserbotd; the speaker is muted through the \"mute\" macro instead)",
+      "type": "object",
+      "required": ["type", "muted"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pc.micMute" },
+        "muted": { "type": "boolean" }
       }
     },
     {
