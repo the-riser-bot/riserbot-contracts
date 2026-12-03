@@ -16,6 +16,19 @@
       }
     },
     {
+      "title": "pc.info  (riserbotd -> ui; once per agent connection, after pc.connection; static facts about the PC, shown on the PC page. Strings come from the PC itself, so they are not translated)",
+      "type": "object",
+      "required": ["type", "name", "cpu", "gpu", "os"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pc.info" },
+        "name": { "type": "string", "maxLength": 64, "description": "computer name (hostname)" },
+        "cpu": { "type": "string", "maxLength": 120, "description": "CPU model, e.g. \"AMD Ryzen 7 5800X\"" },
+        "gpu": { "type": "string", "maxLength": 120, "description": "primary GPU model" },
+        "os": { "type": "string", "maxLength": 120, "description": "operating system name and version, e.g. \"Windows 11 Pro 23H2\"" }
+      }
+    },
+    {
       "title": "pc.stats  (riserbotd -> ui; about once per second while online, all zeros / nulls when offline)",
       "description": "Temperatures may be null (plan.md §4: Windows temperature source is still undecided). Units: percent, GB (1 TB = 1024 GB is a UI formatting rule), degC, network in MB/s (TODO confirm against the UI's display unit before implementing).",
       "type": "object",
@@ -31,6 +44,7 @@
         "diskTotalGB": { "type": "number", "minimum": 0 },
         "cpuTemp": { "type": ["integer", "null"] },
         "gpuTemp": { "type": ["integer", "null"] },
+        "cpuMHz": { "type": ["integer", "null"], "minimum": 0, "description": "current CPU clock in MHz; optional, absent or null = unknown (the UI then hides it)" },
         "down": { "type": "number", "minimum": 0 },
         "up": { "type": "number", "minimum": 0 }
       }
