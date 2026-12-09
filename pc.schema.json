@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "riserbot/pc.schema.json",
   "title": "RiserBot PC control and status messages, F2 / F5 (DRAFT, UI side)",
-  "description": "UI-facing view of the PC. riserbotd builds these from the desktop agent's reports (agent channel schema is still to be written, see plan.md §7) and from its own WoL / ping logic. Command execution (volume, power, macros) happens in the desktop agent; riserbotd forwards. WoL (`pc.wake`) is executed by riserbotd itself.",
+  "description": "UI-facing view of the PC. riserbotd builds these from the desktop agent's reports (agent.schema.json) and from its own WoL / ping logic. Command execution (volume, power, macros) happens in the desktop agent; riserbotd forwards. WoL (`pc.wake`) is executed by riserbotd itself.",
   "oneOf": [
     {
       "title": "pc.connection  (riserbotd -> ui)",
@@ -30,7 +30,7 @@
     },
     {
       "title": "pc.stats  (riserbotd -> ui; about once per second while online, all zeros / nulls when offline)",
-      "description": "Temperatures may be null (plan.md §4: Windows temperature source is still undecided). Units: percent, GB (1 TB = 1024 GB is a UI formatting rule), degC, network in MB/s (TODO confirm against the UI's display unit before implementing).",
+      "description": "Temperatures may be null (plan.md §4: Windows temperature source is still undecided). Units: percent, GB (1 TB = 1024 GB is a UI formatting rule), degC, network in MB/s (1 MB = 1048576 bytes).",
       "type": "object",
       "required": ["type", "cpu", "gpu", "ramUsedGB", "ramTotalGB", "diskUsedGB", "diskTotalGB", "down", "up"],
       "additionalProperties": false,
