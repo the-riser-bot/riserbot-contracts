@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riserbot/agent.schema.json",
+  "title": "RiserBot desktop agent <-> riserbotd (ws /ws/agent): handshake and PC status",
+  "description": "Transport: WebSocket ws://<pi>:8000/ws/agent, one JSON object per text frame, max 4096 bytes. Flow: agent hello (within 5 s of connecting) -> riserbotd hello.ack -> agent sends status every second. riserbotd drops the connection after 5 s without a valid status. The agent sends a WebSocket ping every 5 s and reconnects after 10 s without a pong (backoff 0.5, 1, 2, 5 s). One agent at a time: a new *authenticated* connection replaces the old one. riserbotd closes the connection after error{auth_failed, proto_mismatch, too_large} and after a rejected hello; other errors keep it open and the message is discarded. The agent stops retrying until the user reconnects after auth_failed or proto_mismatch, and after bad_args or too_large received before hello.ack. Two agents using the same token replace each other in turn (known limitation until pairing). The token is the Pi config key agent.token (pre-shared until pairing is implemented); the channel is not encrypted.",
+  "oneOf": [
+    {
+      "title": "hello  (agent -> riserbotd; first message)",
+      "type": "object",
+      "required": ["type", "proto", "client", "token"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "hello" },
+        "proto": { "type": "integer", "const": 1 },
+        "client": { "const": "riserbot-desktop" },
+        "token": { "type": "string", "pattern": "^[!-~]{8,63}$", "description": "8-63 printable ASCII characters, no spaces" },
+        "version": { "type": "string", "description": "agent build version, for logs" }
+      }
+    },
+    {
+      "title": "hello.ack  (riserbotd -> agent)",
+      "type": "object",
+      "required": ["type", "proto"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "hello.ack" },
+        "proto": { "type": "integer", "const": 1 },
+        "version": { "type": "string" }
+      }
+    },
+    {
+      "title": "status  (agent -> riserbotd; every second, also serves as the heartbeat)",
+      "description": "Same fields and units as pc.stats in pc.schema.json. down / up are MB/s with 1 MB = 1048576 bytes; GB = 1073741824 bytes. Temperatures are null when the agent cannot read them.",
+      "type": "object",
+      "required": ["type", "cpu", "gpu", "ramUsedGB", "ramTotalGB", "diskUsedGB", "diskTotalGB", "down", "up", "cpuTemp", "gpuTemp"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "status" },
+        "cpu": { "type": "number", "minimum": 0, "maximum": 100 },
+        "gpu": { "type": "number", "minimum": 0, "maximum": 100 },
+        "ramUsedGB": { "type": "number", "minimum": 0 },
+        "ramTotalGB": { "type": "number", "minimum": 0 },
+        "diskUsedGB": { "type": "number", "minimum": 0, "description": "all fixed disks summed" },
+        "diskTotalGB": { "type": "number", "minimum": 0 },
+        "down": { "type": "number", "minimum": 0 },
+        "up": { "type": "number", "minimum": 0 },
+        "cpuTemp": { "type": ["integer", "null"] },
+        "gpuTemp": { "type": ["integer", "null"] }
+      }
+    },
+    {
+      "title": "error  (riserbotd -> agent)",
+      "type": "object",
+      "required": ["type", "code"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "error" },
+        "code": { "enum": ["bad_json", "bad_type", "bad_args", "not_ready", "proto_mismatch", "auth_failed", "too_large"] }
+      }
+    }
+  ]
+}
