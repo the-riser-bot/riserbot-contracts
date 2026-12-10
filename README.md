@@ -36,4 +36,4 @@ Each mounts it as the git submodule `external/contracts`:
    git add external/contracts
    ```
 
-References to `plan.md` inside the schemas mean `docs/plan.md` in [riserbot-docs](https://github.com/the-riser-bot/riserbot-docs).
+References to `plan.md` inside the schemas mean `docs/plan.md` in [riserbot](https://github.com/the-riser-bot/riserbot).

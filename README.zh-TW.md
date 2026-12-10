@@ -36,4 +36,4 @@ RiserBot 所有訊息的 JSON Schema（draft 2020-12）。這裡是協定的唯�
    git add external/contracts
    ```
 
-schema 裡提到的 `plan.md` 是 [riserbot-docs](https://github.com/the-riser-bot/riserbot-docs) 的 `docs/plan.md`。
+schema 裡提到的 `plan.md` 是 [riserbot](https://github.com/the-riser-bot/riserbot) 的 `docs/plan.md`。
