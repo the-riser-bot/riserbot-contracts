@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "riserbot/agent.schema.json",
   "title": "RiserBot desktop agent <-> riserbotd (ws /ws/agent): handshake and PC status",
-  "description": "Transport: WebSocket ws://<pi>:8000/ws/agent, one JSON object per text frame, max 4096 bytes. Flow: agent hello (within 5 s of connecting) -> riserbotd hello.ack -> agent sends status every second. riserbotd drops the connection after 5 s without a valid status. The agent sends a WebSocket ping every 5 s and reconnects after 10 s without a pong (backoff 0.5, 1, 2, 5 s). One agent at a time: a new *authenticated* connection replaces the old one. riserbotd closes the connection after error{auth_failed, proto_mismatch, too_large} and after a rejected hello; other errors keep it open and the message is discarded. The agent stops retrying until the user reconnects after auth_failed or proto_mismatch, and after bad_args or too_large received before hello.ack. Two agents using the same token replace each other in turn (known limitation until pairing). After hello.ack the channel also carries control: the agent reports `levels` (on connect and whenever a value changes) and `launcher.catalog` / `app.launch.result`; riserbotd sends commands (`power`, `volume`, `brightness`, `mic`, `micMute`, `keys`, `app.launch`). Commands are sent only to an authenticated agent, and an agent ignores any it does not recognise. The agent owns the real app paths; riserbotd only ever sends an id. The token is the Pi config key agent.token (pre-shared until pairing is implemented); the channel is not encrypted.",
+  "description": "Transport: WebSocket ws://<pi>:8000/ws/agent, one JSON object per text frame, max 4096 bytes. Flow: agent hello (within 5 s of connecting) -> riserbotd hello.ack -> agent sends status every second. riserbotd drops the connection after 5 s without a valid status. The agent sends a WebSocket ping every 5 s and reconnects after 10 s without a pong (backoff 0.5, 1, 2, 5 s). One agent at a time: a new *authenticated* connection replaces the old one. riserbotd closes the connection after error{auth_failed, proto_mismatch, too_large} and after a rejected hello; other errors keep it open and the message is discarded. The agent stops retrying until the user reconnects after auth_failed or proto_mismatch, and after bad_args or too_large received before hello.ack. Two agents using the same token replace each other in turn (known limitation until pairing). After hello.ack the agent sends `info` once (static facts about the PC). The channel also carries control: the agent reports `levels` (on connect and whenever a value changes) and `launcher.catalog` / `app.launch.result`; riserbotd sends commands (`power`, `volume`, `brightness`, `mic`, `micMute`, `keys`, `app.launch`). Commands are sent only to an authenticated agent, and an agent ignores any it does not recognise. The agent owns the real app paths; riserbotd only ever sends an id. The token is the Pi config key agent.token (pre-shared until pairing is implemented); the channel is not encrypted.",
   "oneOf": [
     {
       "title": "hello  (agent -> riserbotd; first message)",
@@ -46,6 +46,20 @@
         "up": { "type": "number", "minimum": 0 },
         "cpuTemp": { "type": ["integer", "null"] },
         "gpuTemp": { "type": ["integer", "null"] }
+      }
+    },
+    {
+      "title": "info  (agent -> riserbotd; once after hello.ack; riserbotd forwards it as pc.info in pc.schema.json)",
+      "description": "Static facts about the PC. An empty string means the agent could not read it. No control characters. Lengths count characters.",
+      "type": "object",
+      "required": ["type", "name", "cpu", "gpu", "os"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "info" },
+        "name": { "type": "string", "maxLength": 64, "description": "computer name (hostname)" },
+        "cpu": { "type": "string", "maxLength": 120, "description": "CPU model" },
+        "gpu": { "type": "string", "maxLength": 120, "description": "primary GPU model" },
+        "os": { "type": "string", "maxLength": 120, "description": "operating system name and version" }
       }
     },
     {
