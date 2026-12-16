@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "riserbot/weather.schema.json",
   "title": "RiserBot weather messages, F1 (DRAFT)",
-  "description": "riserbotd polls OpenWeather and caches. `condition` is a code (the UI picks icon and colour); `description` is the one text that comes from OpenWeather in the current locale (plan.md F7). Temperatures are degC; the UI converts for weather.units = imperial.",
+  "description": "riserbotd polls Open-Meteo and caches. `condition` is a code (the UI picks icon and colour); `description` is the one display text; riserbotd picks it from the WMO weather code in the current locale (plan.md F7). Temperatures are degC; the UI converts for weather.units = imperial.",
   "oneOf": [
     {
       "title": "weather.current  (riserbotd -> ui)",
@@ -63,8 +63,8 @@
   ],
   "$defs": {
     "condition": {
-      "enum": ["clear", "partly", "cloudy", "rain", "storm"],
-      "description": "Only the codes the UI has icons for today; M4 adds the mapping from OpenWeather ids and any new codes (snow, fog...) together with UI icons."
+      "enum": ["clear", "partly", "cloudy", "rain", "storm", "snow", "fog"],
+      "description": "riserbotd maps WMO weather codes to these codes; the UI has one icon per code."
     }
   }
 }
