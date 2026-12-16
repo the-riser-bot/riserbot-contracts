@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "riserbot/calendar.schema.json",
   "title": "RiserBot calendar messages, F3 (DRAFT)",
-  "description": "riserbotd syncs Google Calendar / Microsoft Graph (7 days, merged) and sends the merged list. Titles are shown as-is (not translated). Reminder toasts are decided by the UI from config calendar.remind / calendar.sound.",
+  "description": "The desktop app (CatToolbox) fetches Google Calendar / Outlook and pushes the events to riserbotd (agent.schema.json calendar.events); riserbotd caches them and sends the merged list. Titles are shown as-is (not translated). Reminder toasts are decided by the UI from config calendar.remind / calendar.sound.",
   "oneOf": [
     {
       "title": "calendar.events  (riserbotd -> ui; whole list, replaces the previous one; sorted by startMs)",

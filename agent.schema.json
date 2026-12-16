@@ -5,6 +5,40 @@
   "description": "Transport: WebSocket ws://<pi>:8000/ws/agent, one JSON object per text frame, max 4096 bytes. Flow: agent hello (within 5 s of connecting) -> riserbotd hello.ack -> agent sends status every second. riserbotd drops the connection after 5 s without a valid status. The agent sends a WebSocket ping every 5 s and reconnects after 10 s without a pong (backoff 0.5, 1, 2, 5 s). One agent at a time: a new *authenticated* connection replaces the old one. riserbotd closes the connection after error{auth_failed, proto_mismatch, too_large} and after a rejected hello; other errors keep it open and the message is discarded. The agent stops retrying until the user reconnects after auth_failed or proto_mismatch, and after bad_args or too_large received before hello.ack. Two agents using the same token replace each other in turn (known limitation until pairing). After hello.ack the agent sends `info` once (static facts about the PC). The channel also carries control: the agent reports `levels` (on connect and whenever a value changes) and `launcher.catalog` / `app.launch.result`; riserbotd sends commands (`power`, `volume`, `brightness`, `mic`, `micMute`, `keys`, `app.launch`). Commands are sent only to an authenticated agent, and an agent ignores any it does not recognise. The agent owns the real app paths; riserbotd only ever sends an id. The token is the Pi config key agent.token (pre-shared until pairing is implemented); the channel is not encrypted.",
   "oneOf": [
     {
+      "title": "calendar.events  (agent -> riserbotd; one sync = the complete list, split into frames)",
+      "description": "seq starts at 0 and grows by 1 per frame; the list takes effect on last:true. A gap in seq, a change of sources, a disconnect or an invalid frame discards the whole batch (riserbotd answers bad_args and keeps the previous list). At most 100 events per sync. No ack. Strings must be raw UTF-8: \\u escapes in a title are rejected.",
+      "type": "object",
+      "required": ["type", "seq", "last", "sources", "events"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "calendar.events" },
+        "seq": { "type": "integer", "minimum": 0 },
+        "last": { "type": "boolean" },
+        "sources": {
+          "description": "accounts currently linked in the desktop app; identical in every frame of a sync",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["google", "outlook"] }
+        },
+        "events": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": ["title", "startMs", "endMs", "source", "allDay"],
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 80, "description": "length in UTF-16 code units; no control characters" },
+              "startMs": { "type": "integer", "minimum": 0 },
+              "endMs": { "type": "integer", "minimum": 0, "description": "exclusive; >= startMs" },
+              "source": { "enum": ["google", "outlook"], "description": "must be listed in sources" },
+              "allDay": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    {
       "title": "hello  (agent -> riserbotd; first message)",
       "type": "object",
       "required": ["type", "proto", "client", "token"],
