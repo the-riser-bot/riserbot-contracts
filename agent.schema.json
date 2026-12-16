@@ -308,6 +308,17 @@
       }
     },
     {
+      "title": "ui.info  (riserbotd -> agent; after hello.ack, and whenever the UI connects or disconnects)",
+      "description": "Version of the UI attached to riserbotd. An empty string means no UI is connected or it reported none.",
+      "type": "object",
+      "required": ["type", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "ui.info" },
+        "version": { "type": "string", "maxLength": 32 }
+      }
+    },
+    {
       "title": "error  (riserbotd -> agent)",
       "type": "object",
       "required": ["type", "code"],
