@@ -79,7 +79,8 @@
         "down": { "type": "number", "minimum": 0 },
         "up": { "type": "number", "minimum": 0 },
         "cpuTemp": { "type": ["integer", "null"] },
-        "gpuTemp": { "type": ["integer", "null"] }
+        "gpuTemp": { "type": ["integer", "null"] },
+        "cpuMHz": { "type": ["integer", "null"], "minimum": 0, "description": "current CPU clock in MHz; optional, absent or null = unknown. A riserbotd that predates this field answers bad_args; the agent then leaves it out for the rest of the connection" }
       }
     },
     {
