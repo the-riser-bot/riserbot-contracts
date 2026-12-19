@@ -43,6 +43,56 @@
       }
     },
     {
+      "title": "weather.hourly  (riserbotd -> ui; the next hours, in time order)",
+      "description": "The hours after the current one (up to 12, whole hours), for the 'next hours' strip under today's weather. Sent after weather.forecast, in the snapshot too; an empty list when the source has no hourly data. A cache written by an older riserbotd has none, so the UI must cope with its absence.",
+      "type": "object",
+      "required": ["type", "hours"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "weather.hourly" },
+        "hours": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["tMs", "temp", "code", "rain"],
+            "additionalProperties": false,
+            "properties": {
+              "tMs": { "type": "integer", "description": "Unix time in ms of the start of that hour" },
+              "temp": { "type": "number", "description": "degC" },
+              "code": { "$ref": "#/$defs/condition" },
+              "rain": { "type": ["integer", "null"], "minimum": 0, "maximum": 100, "description": "Probability of precipitation in %, null when the source has none" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "weather.sun  (riserbotd -> ui; sunrise and sunset of today at the location)",
+      "description": "Unix time in ms, taken from the first entry of the source's daily sunrise / sunset; null when the source has none (polar day / night). Sent after weather.hourly, in the snapshot too; a cache written by an older riserbotd has none.",
+      "type": "object",
+      "required": ["type", "sunriseMs", "sunsetMs"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "weather.sun" },
+        "sunriseMs": { "type": ["integer", "null"] },
+        "sunsetMs": { "type": ["integer", "null"] }
+      }
+    },
+    {
+      "title": "weather.air  (riserbotd -> ui; air quality of the location)",
+      "description": "From Open-Meteo's air quality API (a second request after each successful weather fetch). aqi is the US AQI (0-500; the UI names the band: 0-50 good, 51-100 moderate, 101-150 unhealthy for sensitive groups, 151-200 unhealthy, 201-300 very unhealthy, 301+ hazardous). pm25 / pm10 are ug/m3, null when the source has no value. Not sent when the location has no data. Part of the snapshot after weather.hourly; a failed request keeps the last value.",
+      "type": "object",
+      "required": ["type", "aqi", "pm25", "pm10"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "weather.air" },
+        "aqi": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "pm25": { "type": ["number", "null"], "minimum": 0 },
+        "pm10": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    {
       "title": "weather.updated  (riserbotd -> ui; stale = last refresh failed / offline, data shown is cached)",
       "type": "object",
       "required": ["type", "updatedMs", "stale"],

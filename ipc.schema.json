@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "riserbot/ipc.schema.json",
   "title": "RiserBot UI <-> riserbotd IPC: framing, handshake, config, network, pairing (DRAFT)",
-  "description": "Transport: Unix domain socket /run/riserbot/frontend.sock (SOCK_STREAM), UTF-8, one JSON object per line (NDJSON, '\\n' terminated), max 64 KiB per line (longer -> riserbotd sends error{too_large} and closes). One UI connection at a time; a new connection replaces the old one. Every message has `type`. State is sent as codes/numbers, never display text. Flow: ui hello -> riserbotd hello.ack -> full snapshot in this order: config.snapshot, network.status, pc.connection, pc.levels, pc.macros, pc.info, pc.stats, pc.history, pomodoro.state, weather.current, weather.forecast, weather.updated, calendar.events, launcher.catalog, module.attached (per present slot) -> sync.done. After sync.done only changes are pushed. Message groups live in: this file, pomodoro / pc / weather / calendar / module / launcher .schema.json. Each of those files is a `oneOf` of its own messages; a receiver dispatches on `type` and validates against the file that owns the prefix (config.*, network.*, pair.*, hello*, sync.done, error -> this file).",
+  "description": "Transport: Unix domain socket /run/riserbot/frontend.sock (SOCK_STREAM), UTF-8, one JSON object per line (NDJSON, '\\n' terminated), max 64 KiB per line (longer -> riserbotd sends error{too_large} and closes). One UI connection at a time; a new connection replaces the old one. Every message has `type`. State is sent as codes/numbers, never display text. Flow: ui hello -> riserbotd hello.ack -> full snapshot in this order: config.snapshot, network.status, pc.connection, pc.levels, pc.macros, pc.info, pc.stats, pc.history, pomodoro.state, weather.current, weather.forecast, weather.hourly, weather.sun, weather.air, weather.updated, calendar.events, launcher.catalog, system.update, module.attached (per present slot) -> sync.done. After sync.done only changes are pushed. Message groups live in: this file, pomodoro / pc / weather / calendar / module / launcher .schema.json. Each of those files is a `oneOf` of its own messages; a receiver dispatches on `type` and validates against the file that owns the prefix (config.*, network.*, pair.*, hello*, sync.done, error -> this file).",
   "oneOf": [
     {
       "title": "hello  (ui -> riserbotd; first message after connect)",
@@ -169,6 +169,29 @@
       }
     },
     {
+      "title": "system.update  (riserbotd -> ui; OS update progress, in the snapshot and then on every change)",
+      "description": "riserbotd follows SWUpdate's progress socket, so updates started from the web page or from CatToolbox are both reported. updating: an update is being received or installed (percent 0-100, written steps included). done: installed, takes effect after a reboot (stays until then). failed: the update failed; riserbotd goes back to idle after about 10 s. idle: nothing is happening (also sent when SWUpdate is not running, e.g. on a development Pi). The UI shows a banner for updating, done and failed.",
+      "type": "object",
+      "required": ["type", "state", "percent"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "system.update" },
+        "state": { "enum": ["idle", "updating", "done", "failed"] },
+        "percent": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Overall progress; 0 unless state is updating (100 when done)" }
+      }
+    },
+    {
+      "title": "ui.lock  (ui -> riserbotd; the lock screen was shown or dismissed)",
+      "description": "While locked, riserbotd drops the backlight to 10% of max (no 30% floor, system.brightness is not changed). It restores the normal brightness on locked=false and when the UI connection closes. Not repeated by riserbotd and not part of the snapshot: a new UI connection starts unlocked.",
+      "type": "object",
+      "required": ["type", "locked"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "ui.lock" },
+        "locked": { "type": "boolean" }
+      }
+    },
+    {
       "title": "pair.code  (riserbotd -> ui; show the pairing code on the Pi screen, see plan.md §4)",
       "type": "object",
       "required": ["type", "code", "expiresMs"],
@@ -196,6 +219,18 @@
       "minProperties": 1,
       "propertyNames": { "pattern": "^[a-zA-Z][a-zA-Z0-9]*(\\.[a-zA-Z][a-zA-Z0-9]*)?$" },
       "properties": {
+        "locale": {
+          "description": "UI language: zh_TW (Traditional Chinese, default), zh_CN (Simplified Chinese) or en. riserbotd also writes the weather description in this language.",
+          "enum": ["zh_TW", "zh_CN", "en"]
+        },
+        "appearance.clockFont": {
+          "description": "Home clock font. riserbotd must list this key: an unknown key is answered with error{bad_args}.",
+          "enum": ["system", "lcd", "pixel", "aldrich", "bungee"]
+        },
+        "system.lockAfter": {
+          "description": "Seconds without a touch before the lock screen (plan.md F10). 0 = off. Default 60.",
+          "enum": [0, 30, 60, 120, 180, 300]
+        },
         "system.timezone": {
           "description": "IANA time zone of the device (clock, calendar, night hours). riserbotd sets TZ and /etc/localtime; the UI sets TZ itself. Default Asia/Taipei.",
           "enum": ["Asia/Taipei", "Asia/Tokyo", "Asia/Seoul", "Asia/Shanghai", "Asia/Hong_Kong", "Asia/Singapore", "Asia/Bangkok", "Asia/Dubai", "Asia/Kolkata", "Europe/London", "Europe/Paris", "Europe/Berlin", "Europe/Moscow", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "Australia/Sydney", "Pacific/Auckland", "UTC"]
