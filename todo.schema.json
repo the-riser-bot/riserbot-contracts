@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riserbot/todo.schema.json",
+  "title": "RiserBot todo messages (DRAFT)",
+  "description": "The desktop app (CatToolbox) pushes its unfinished todos to riserbotd (agent.schema.json todo.list); riserbotd keeps the last list in memory and sends it to the UI. Titles are shown as-is (not translated). The order is the order received; the UI does not sort. Nothing is persisted by riserbotd.",
+  "oneOf": [
+    {
+      "title": "todo.list  (riserbotd -> ui; whole list, replaces the previous one; order kept as received)",
+      "type": "object",
+      "required": [
+        "type",
+        "todos"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "todo.list"
+        },
+        "todos": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "priority",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "length in UTF-16 code units; no control characters"
+              },
+              "priority": {
+                "enum": [
+                  "low",
+                  "normal",
+                  "high",
+                  "urgent"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "todo",
+                  "inProgress"
+                ]
+              },
+              "dueMs": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Unix ms; optional, absent = no due date"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

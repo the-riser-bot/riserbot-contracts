@@ -15,6 +15,7 @@ JSON Schemas (draft 2020-12) for every message RiserBot sends. This is the singl
 | [`pomodoro.schema.json`](pomodoro.schema.json) | `pomodoro.*` | frontend, backend |
 | [`weather.schema.json`](weather.schema.json) | `weather.*` | frontend, backend |
 | [`calendar.schema.json`](calendar.schema.json) | `calendar.events` | frontend, backend |
+| [`todo.schema.json`](todo.schema.json) | `todo.list` | frontend, backend, desktop |
 | [`module.schema.json`](module.schema.json) | `module.*`: expansion modules | frontend, backend |
 
 "Used by" is the two ends the message travels between; a schema marked DRAFT in its `title` may not be fully implemented yet.

@@ -15,6 +15,7 @@ RiserBot 所有訊息的 JSON Schema（draft 2020-12）。這裡是協定的唯�
 | [`pomodoro.schema.json`](pomodoro.schema.json) | `pomodoro.*` | frontend、backend |
 | [`weather.schema.json`](weather.schema.json) | `weather.*` | frontend、backend |
 | [`calendar.schema.json`](calendar.schema.json) | `calendar.events` | frontend、backend |
+| [`todo.schema.json`](todo.schema.json) | `todo.list` | frontend、backend、desktop |
 | [`module.schema.json`](module.schema.json) | `module.*`：擴充模組 | frontend、backend |
 
 「使用者」是訊息兩端的 repo；`title` 標示 DRAFT 的 schema 不一定已經全部實作。

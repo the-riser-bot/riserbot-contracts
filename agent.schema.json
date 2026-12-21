@@ -39,6 +39,33 @@
       }
     },
     {
+      "title": "todo.list  (agent -> riserbotd; one sync = the complete list of unfinished todos, split into frames)",
+      "description": "seq starts at 0 and grows by 1 per frame; the list takes effect on last:true. A gap in seq, a disconnect or an invalid frame discards the whole batch (riserbotd answers bad_args and keeps the previous list). At most 50 todos per frame and 50 in total per batch. No ack. Strings must be raw UTF-8: \\u escapes in a title are rejected. riserbotd keeps the order received and does not sort.",
+      "type": "object",
+      "required": ["type", "seq", "last", "todos"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "todo.list" },
+        "seq": { "type": "integer", "minimum": 0 },
+        "last": { "type": "boolean" },
+        "todos": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": ["title", "priority", "status"],
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 80, "description": "length in UTF-16 code units; no control characters" },
+              "priority": { "enum": ["low", "normal", "high", "urgent"] },
+              "status": { "enum": ["todo", "inProgress"], "description": "\"done\" is never sent" },
+              "dueMs": { "type": "integer", "minimum": 0, "description": "Unix ms; optional, absent = no due date" }
+            }
+          }
+        }
+      }
+    },
+    {
       "title": "hello  (agent -> riserbotd; first message)",
       "type": "object",
       "required": ["type", "proto", "client", "token"],
