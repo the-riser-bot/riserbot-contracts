@@ -220,12 +220,16 @@
       "propertyNames": { "pattern": "^[a-zA-Z][a-zA-Z0-9]*(\\.[a-zA-Z][a-zA-Z0-9]*)?$" },
       "properties": {
         "locale": {
-          "description": "UI language: zh_TW (Traditional Chinese, default), zh_CN (Simplified Chinese) or en. riserbotd also writes the weather description in this language.",
-          "enum": ["zh_TW", "zh_CN", "en"]
+          "description": "UI language: zh_TW (Traditional Chinese), zh_CN (Simplified Chinese) or en (default). riserbotd also writes the weather description in this language.",
+          "enum": ["en", "zh_CN", "zh_TW"]
         },
         "appearance.clockFont": {
           "description": "Home clock font. riserbotd must list this key: an unknown key is answered with error{bad_args}.",
           "enum": ["system", "lcd", "pixel", "aldrich", "bungee"]
+        },
+        "home.panel": {
+          "description": "Which card the home screen shows under the clock: the calendar (next events) or the todo list. Default calendar. riserbotd must list this key: an unknown key is answered with error{bad_args}.",
+          "enum": ["calendar", "todo"]
         },
         "system.lockAfter": {
           "description": "Seconds without a touch before the lock screen (plan.md F10). 0 = off. Default 60.",
