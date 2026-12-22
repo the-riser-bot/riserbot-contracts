@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riserbot/media.schema.json",
+  "title": "RiserBot now-playing message (DRAFT)",
+  "description": "The desktop app pushes what the PC is playing to riserbotd (agent.schema.json media.now + media.art); riserbotd keeps the last state in memory and sends it to the UI as one media.state, with the cover inline. The UI can only press previous / play-pause / next (media.control). riserbotd sends it on every change and in the snapshot before sync.done. The UI counts progress on by itself while playing, from positionMs at the time it received the message. stale:true = the desktop app is disconnected: the last state is kept but shown paused and not advanced. Nothing is persisted by riserbotd.",
+  "oneOf": [
+    {
+      "title": "media.state  (riserbotd -> ui; whole state, replaces the previous one)",
+      "type": "object",
+      "required": ["type", "active"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "media.state" },
+        "active": { "type": "boolean", "description": "false = nothing is playing; every field below is then absent" },
+        "stale": { "type": "boolean", "description": "optional, absent = false" },
+        "app": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100, "description": "shown as-is, not translated; \"-\" = no title" },
+        "artist": { "type": "string", "maxLength": 80 },
+        "album": { "type": "string", "maxLength": 80 },
+        "playing": { "type": "boolean", "description": "false = paused" },
+        "durationMs": { "type": "integer", "minimum": 1, "description": "absent for live or unknown length" },
+        "positionMs": { "type": "integer", "minimum": 0 },
+        "art": { "type": "string", "maxLength": 24000, "contentEncoding": "base64", "description": "JPEG, longest side <= 96 px, <= 16 KB; absent = no cover. Always the cover of this track: never the previous one" }
+      }
+    },
+    {
+      "title": "media.control  (ui -> riserbotd; riserbotd forwards it to the desktop agent as the same message)",
+      "description": "Asks the desktop to press previous / play-pause / next on the current media session. No ack: the result comes back as media.state. Ignored when no agent is connected or nothing is playing.",
+      "type": "object",
+      "required": ["type", "action"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "media.control" },
+        "action": { "enum": ["previous", "playPause", "next"] }
+      }
+    }
+  ]
+}

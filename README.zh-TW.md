@@ -16,6 +16,7 @@ RiserBot 所有訊息的 JSON Schema（draft 2020-12）。這裡是協定的唯�
 | [`weather.schema.json`](weather.schema.json) | `weather.*` | frontend、backend |
 | [`calendar.schema.json`](calendar.schema.json) | `calendar.events` | frontend、backend |
 | [`todo.schema.json`](todo.schema.json) | `todo.list` | frontend、backend、desktop |
+| [`media.schema.json`](media.schema.json) | `media.state`、`media.control`（UI 端）；`media.now` / `media.art` / `media.control` 在 `agent.schema.json` | frontend、backend、desktop |
 | [`module.schema.json`](module.schema.json) | `module.*`：擴充模組 | frontend、backend |
 
 「使用者」是訊息兩端的 repo；`title` 標示 DRAFT 的 schema 不一定已經全部實作。
@@ -37,4 +38,4 @@ RiserBot 所有訊息的 JSON Schema（draft 2020-12）。這裡是協定的唯�
    git add external/contracts
    ```
 
-schema 裡提到的 `plan.md` 是 [riserbot](https://github.com/the-riser-bot/riserbot) 的 `docs/plan.md`。
+schema 裡提到的 `plan.md` 指[架構文件](https://the-riser-bot.github.io/riserbot-doc/zh_TW/dev/architecture/)。

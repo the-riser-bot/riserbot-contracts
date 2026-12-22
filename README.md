@@ -16,6 +16,7 @@ JSON Schemas (draft 2020-12) for every message RiserBot sends. This is the singl
 | [`weather.schema.json`](weather.schema.json) | `weather.*` | frontend, backend |
 | [`calendar.schema.json`](calendar.schema.json) | `calendar.events` | frontend, backend |
 | [`todo.schema.json`](todo.schema.json) | `todo.list` | frontend, backend, desktop |
+| [`media.schema.json`](media.schema.json) | `media.state`, `media.control` (UI side); `media.now` / `media.art` / `media.control` are in `agent.schema.json` | frontend, backend, desktop |
 | [`module.schema.json`](module.schema.json) | `module.*`: expansion modules | frontend, backend |
 
 "Used by" is the two ends the message travels between; a schema marked DRAFT in its `title` may not be fully implemented yet.
@@ -37,4 +38,4 @@ Each mounts it as the git submodule `external/contracts`:
    git add external/contracts
    ```
 
-References to `plan.md` inside the schemas mean `docs/plan.md` in [riserbot](https://github.com/the-riser-bot/riserbot).
+References to `plan.md` inside the schemas mean the [architecture docs](https://the-riser-bot.github.io/riserbot-doc/dev/architecture/).
